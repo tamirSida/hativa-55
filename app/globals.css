@@ -1,26 +1,240 @@
+/* Font Awesome Icons */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+/* Hebrew Font Support */
+@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;500;600;700;800&family=Heebo:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
 @import "tailwindcss";
 
+/* CSS Variables for Theme - Red, White, Black */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-primary: #dc2626; /* Red-600 */
+  --color-primary-dark: #b91c1c; /* Red-700 */
+  --color-primary-light: #ef4444; /* Red-500 */
+  --color-secondary: #ffffff; /* White */
+  --color-accent: #000000; /* Black */
+  --color-accent-light: #1f2937; /* Gray-800 */
+  --color-text: #1f2937; /* Gray-800 */
+  --color-text-light: #6b7280; /* Gray-500 */
+  --color-background: #ffffff; /* White */
+  --color-border: #e5e7eb; /* Gray-200 */
+  --color-border-dark: #d1d5db; /* Gray-300 */
+  
+  /* Shadows with brand colors */
+  --shadow-primary: 0 4px 6px -1px rgba(220, 38, 38, 0.1), 0 2px 4px -1px rgba(220, 38, 38, 0.06);
+  --shadow-accent: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-text);
+  --font-sans: 'Heebo', 'Assistant', system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Base styles with RTL support */
+html {
+  direction: rtl;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Heebo', 'Assistant', sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-background);
+  line-height: 1.6;
+}
+
+/* RTL adjustments for text alignment */
+.rtl {
+  direction: rtl;
+  text-align: right;
+}
+
+.ltr {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Logo styling with shine effect */
+.logo-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.logo-shine::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transform: rotate(45deg);
+  animation: shine 3s infinite;
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-100%) translateY(-100%) rotate(45deg);
+  }
+  50% {
+    transform: translateX(50%) translateY(50%) rotate(45deg);
+  }
+  100% {
+    transform: translateX(100%) translateY(100%) rotate(45deg);
+  }
+}
+
+/* Button styles with brand colors */
+.btn-primary {
+  @apply bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl;
+  box-shadow: var(--shadow-primary);
+}
+
+.btn-secondary {
+  @apply bg-white hover:bg-gray-50 text-red-600 border-2 border-red-600 font-medium py-3 px-6 rounded-lg transition-all duration-200;
+}
+
+.btn-accent {
+  @apply bg-black hover:bg-gray-800 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200;
+  box-shadow: var(--shadow-accent);
+}
+
+.btn-outline {
+  @apply bg-transparent hover:bg-red-50 text-red-600 border-2 border-red-600 font-medium py-3 px-6 rounded-lg transition-all duration-200;
+}
+
+/* Navigation styles */
+.nav-link {
+  @apply text-gray-700 hover:text-red-600 font-medium transition-colors duration-200 flex items-center gap-2;
+}
+
+.nav-link.active {
+  @apply text-red-600;
+}
+
+/* Hero section styles */
+.hero-gradient {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 50%,
+    var(--color-accent) 100%
+  );
+}
+
+/* Card styles */
+.card {
+  @apply bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200;
+}
+
+.card-primary {
+  @apply bg-red-50 border-red-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200;
+}
+
+/* Text styles for Hebrew */
+.text-hero {
+  @apply text-4xl md:text-5xl lg:text-6xl font-bold leading-tight;
+}
+
+.text-subtitle {
+  @apply text-xl md:text-2xl font-medium text-gray-600;
+}
+
+.text-body {
+  @apply text-base md:text-lg leading-relaxed;
+}
+
+/* Icon styles */
+.icon-primary {
+  @apply text-red-600;
+}
+
+.icon-accent {
+  @apply text-black;
+}
+
+.icon-secondary {
+  @apply text-white;
+}
+
+/* Memorial/tribute specific styles */
+.memorial-card {
+  @apply bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300;
+}
+
+.memorial-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Form styles */
+.form-input {
+  @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition-colors duration-200;
+}
+
+.form-label {
+  @apply block text-sm font-medium text-gray-700 mb-2;
+}
+
+/* Utility classes for RTL */
+.mr-auto-rtl {
+  margin-right: auto;
+}
+
+.ml-auto-rtl {
+  margin-left: auto;
+}
+
+/* Animation utilities */
+.fade-in {
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-in-right {
+  animation: slideInRight 0.6s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Responsive typography */
+@media (max-width: 768px) {
+  .text-hero {
+    @apply text-3xl md:text-4xl;
+  }
+  
+  .text-subtitle {
+    @apply text-lg md:text-xl;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }
