@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { HeroSection, CTAButton } from '@/lib/types/cms';
-import SmokeEffect from '@/components/effects/SmokeEffect';
+import EditableSection from '@/components/admin/editable-section';
 
 interface HeroSectionProps {
   language?: 'he' | 'en';
@@ -33,25 +33,23 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
   }, [heroData]);
 
   const loadHeroData = async () => {
-    // For now, use default hero data since CMS backend isn't implemented yet
-    setHeroData(getDefaultHeroData());
-    setIsLoading(false);
-    
-    // TODO: Uncomment when CMS backend is ready
-    // try {
-    //   const heroService = CMSServiceFactory.getHeroService();
-    //   const data = await heroService.getActiveHero();
-    //   if (data) {
-    //     setHeroData(data);
-    //   } else {
-    //     setHeroData(getDefaultHeroData());
-    //   }
-    // } catch (error) {
-    //   console.error('Failed to load hero data:', error);
-    //   setHeroData(getDefaultHeroData());
-    // } finally {
-    //   setIsLoading(false);
-    // }
+    try {
+      // Try to load from Firebase CMS
+      const { CMSHelpers } = await import('@/lib/cms/firebase-services');
+      const data = await CMSHelpers.getActiveHero();
+      
+      if (data) {
+        setHeroData(data);
+      } else {
+        // Fallback to default data if no CMS data found
+        setHeroData(getDefaultHeroData());
+      }
+    } catch (error) {
+      console.error('Failed to load hero data from CMS, using default:', error);
+      setHeroData(getDefaultHeroData());
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const getDefaultHeroData = (): HeroSection => ({
@@ -212,8 +210,18 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
     setImageLoaded(false);
   };
 
+  const handleEditHero = () => {
+    // TODO: Open hero editor modal
+    console.log('Edit hero section');
+  };
+
   return (
-    <section className="relative min-h-screen flex items-center">
+    <EditableSection 
+      onEdit={handleEditHero}
+      editLabel="Edit Hero"
+      canDelete={false}
+    >
+      <section className="relative min-h-screen flex items-center">
       {/* Background Image */}
       {heroData.backgroundImages.length > 0 && (
         <div className="absolute inset-0 z-0">
@@ -271,8 +279,6 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
         </div>
       )}
 
-      {/* Smoke Effect */}
-      <SmokeEffect intensity="heavy" />
 
       {/* Slideshow Controls */}
       {heroData.slideshowEnabled && heroData.backgroundImages.length > 1 && (
@@ -363,6 +369,7 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
 
       {/* Decorative Elements */}
       <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white to-transparent z-20" />
-    </section>
+      </section>
+    </EditableSection>
   );
 }

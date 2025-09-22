@@ -19,25 +19,23 @@ export default function Header({ language = 'he' }: HeaderProps) {
   }, []);
 
   const loadNavigationItems = async () => {
-    // For now, use default items since CMS backend isn't implemented yet
-    setNavigationItems(getDefaultNavigationItems());
-    setIsLoading(false);
-    
-    // TODO: Uncomment when CMS backend is ready
-    // try {
-    //   const navigationService = CMSServiceFactory.getNavigationService();
-    //   const items = await navigationService.getMainNavigation();
-    //   if (items.length === 0) {
-    //     setNavigationItems(getDefaultNavigationItems());
-    //   } else {
-    //     setNavigationItems(items);
-    //   }
-    // } catch (error) {
-    //   console.error('Failed to load navigation items:', error);
-    //   setNavigationItems(getDefaultNavigationItems());
-    // } finally {
-    //   setIsLoading(false);
-    // }
+    try {
+      // Try to load from Firebase CMS
+      const { CMSHelpers } = await import('@/lib/cms/firebase-services');
+      const items = await CMSHelpers.getMainNavigation();
+      
+      if (items.length > 0) {
+        setNavigationItems(items);
+      } else {
+        // Fallback to default navigation if no CMS data found
+        setNavigationItems(getDefaultNavigationItems());
+      }
+    } catch (error) {
+      console.error('Failed to load navigation from CMS, using default:', error);
+      setNavigationItems(getDefaultNavigationItems());
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const getDefaultNavigationItems = (): NavigationItem[] => [
