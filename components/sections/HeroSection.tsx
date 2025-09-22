@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { HeroSection, CTAButton } from '@/lib/types/cms';
+import SmokeEffect from '@/components/effects/SmokeEffect';
 
 interface HeroSectionProps {
   language?: 'he' | 'en';
@@ -270,6 +271,9 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
         </div>
       )}
 
+      {/* Smoke Effect */}
+      <SmokeEffect intensity="heavy" />
+
       {/* Slideshow Controls */}
       {heroData.slideshowEnabled && heroData.backgroundImages.length > 1 && (
         <>
@@ -329,19 +333,19 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
             />
           </div>
 
-          {/* Main Title */}
-          <h1 className="text-hero text-white mb-6 fade-in" style={{ animationDelay: '0.2s' }}>
+          {/* Main Title with Text Shadow */}
+          <h1 className="text-hero text-white mb-6 fade-in drop-shadow-2xl" style={{ animationDelay: '0.2s', textShadow: '2px 2px 4px rgba(0,0,0,0.8)' }}>
             {getText(heroData.titleHe, heroData.titleEn)}
           </h1>
           
-          {/* Subtitle */}
-          <h2 className="text-subtitle text-gray-100 mb-8 fade-in" style={{ animationDelay: '0.4s' }}>
+          {/* Subtitle with Text Shadow */}
+          <h2 className="text-subtitle text-white mb-8 fade-in drop-shadow-xl" style={{ animationDelay: '0.4s', textShadow: '1px 1px 3px rgba(0,0,0,0.8)' }}>
             {getText(heroData.subtitleHe, heroData.subtitleEn)}
           </h2>
           
-          {/* Description */}
+          {/* Description with Text Shadow */}
           {heroData.descriptionHe && (
-            <p className="text-body text-gray-200 mb-12 max-w-3xl mx-auto fade-in" style={{ animationDelay: '0.6s' }}>
+            <p className="text-body text-white mb-12 max-w-3xl mx-auto fade-in leading-relaxed drop-shadow-lg" style={{ animationDelay: '0.6s', textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}>
               {getText(heroData.descriptionHe, heroData.descriptionEn!)}
             </p>
           )}

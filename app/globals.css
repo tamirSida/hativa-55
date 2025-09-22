@@ -225,6 +225,124 @@ body {
   }
 }
 
+/* Smoke effect animations */
+.smoke-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.smoke-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(128, 128, 128, 0.08) 50%, transparent 100%);
+  filter: blur(2px);
+  animation: smokeRise 8s linear infinite;
+}
+
+.smoke-particle:nth-child(odd) {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(200, 200, 200, 0.06) 50%, transparent 100%);
+  animation-duration: 10s;
+}
+
+.smoke-particle:nth-child(3n) {
+  animation-duration: 12s;
+  filter: blur(3px);
+}
+
+.smoke-particle:nth-child(4n) {
+  animation-duration: 6s;
+  filter: blur(1px);
+}
+
+@keyframes smokeRise {
+  0% {
+    transform: translateY(100vh) translateX(0) scale(0.3);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateY(50vh) translateX(var(--drift-x, 0)) scale(0.8);
+  }
+  90% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateY(-20vh) translateX(var(--drift-x-end, 0)) scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* Floating smoke wisps */
+.smoke-wisp {
+  position: absolute;
+  width: 100px;
+  height: 60px;
+  border-radius: 50px;
+  background: linear-gradient(45deg, rgba(255, 255, 255, 0.06), rgba(128, 128, 128, 0.03));
+  filter: blur(4px);
+  animation: wispFloat 15s ease-in-out infinite;
+  opacity: 0.4;
+}
+
+@keyframes wispFloat {
+  0%, 100% {
+    transform: translateX(0) translateY(0) rotate(0deg);
+    opacity: 0.4;
+  }
+  25% {
+    transform: translateX(50px) translateY(-30px) rotate(90deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateX(100px) translateY(-10px) rotate(180deg);
+    opacity: 0.3;
+  }
+  75% {
+    transform: translateX(30px) translateY(-40px) rotate(270deg);
+    opacity: 0.7;
+  }
+}
+
+/* Enhanced loading page animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(180deg);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.bg-gradient-radial {
+  background: radial-gradient(circle, var(--tw-gradient-stops));
+}
+
 /* Responsive typography */
 @media (max-width: 768px) {
   .text-hero {
