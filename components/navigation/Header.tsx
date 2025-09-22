@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { NavigationItem } from '@/lib/types/cms';
+import { useAdmin } from '@/lib/cms/admin-context';
 
 interface HeaderProps {
   language?: 'he' | 'en';
@@ -13,6 +14,7 @@ export default function Header({ language = 'he' }: HeaderProps) {
   const [navigationItems, setNavigationItems] = useState<NavigationItem[]>([]);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const { user, signOut } = useAdmin();
 
   useEffect(() => {
     loadNavigationItems();
@@ -157,9 +159,30 @@ export default function Header({ language = 'he' }: HeaderProps) {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            {!isLoading && navigationItems.map(renderNavigationLink)}
-          </nav>
+          <div className="hidden md:flex items-center gap-8">
+            <nav className="flex items-center gap-8">
+              {!isLoading && navigationItems.map(renderNavigationLink)}
+            </nav>
+            
+            {/* Admin User Info */}
+            {user && (
+              <div className="bg-gray-50 rounded-lg p-2 text-sm border">
+                <div className="flex items-center gap-2 mb-1">
+                  <i className="fas fa-user text-gray-500" />
+                  <span className="text-gray-700 font-medium text-xs">
+                    {user?.displayName || user?.email}
+                  </span>
+                </div>
+                <button
+                  onClick={signOut}
+                  className="text-red-600 hover:text-red-700 text-xs flex items-center gap-1"
+                >
+                  <i className="fas fa-sign-out-alt" />
+                  יציאה
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Mobile menu button */}
           <button

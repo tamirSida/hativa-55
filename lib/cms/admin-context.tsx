@@ -52,10 +52,8 @@ export function AdminProvider({ children }: AdminProviderProps) {
           setUser(user);
           setIsLoading(false);
           
-          // Auto-enable admin mode when user signs in
-          if (user && !isAdminMode) {
-            setIsAdminMode(true);
-          } else if (!user && isAdminMode) {
+          // Reset admin mode when user signs out
+          if (!user) {
             setIsAdminMode(false);
           }
         });
@@ -80,13 +78,10 @@ export function AdminProvider({ children }: AdminProviderProps) {
     }
   }, []);
 
-  // Persist admin mode state in localStorage
+  // Reset admin mode if user is not logged in
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedAdminMode = localStorage.getItem('adminMode');
-      if (savedAdminMode === 'true' && user) {
-        setIsAdminMode(true);
-      }
+    if (!user) {
+      setIsAdminMode(false);
     }
   }, [user]);
 
@@ -110,6 +105,10 @@ export function AdminProvider({ children }: AdminProviderProps) {
     try {
       await authService.signOut();
       setIsAdminMode(false);
+      // Clear localStorage when signing out
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('adminMode');
+      }
     } catch (error) {
       console.error('Sign out error:', error);
       throw error;
@@ -117,7 +116,7 @@ export function AdminProvider({ children }: AdminProviderProps) {
   };
 
   const toggleAdminMode = () => {
-    setIsAdminMode(!isAdminMode);
+    setIsAdminMode(prev => !prev);
   };
 
   const setAdminMode = (enabled: boolean) => {
@@ -126,7 +125,7 @@ export function AdminProvider({ children }: AdminProviderProps) {
 
   const value: AdminContextType = {
     user,
-    isAdminMode: isAdminMode && !!user, // Only enable admin mode if user is authenticated
+    isAdminMode: isAdminMode && !!user,
     isLoading,
     signIn,
     signOut,

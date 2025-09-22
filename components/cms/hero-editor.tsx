@@ -84,24 +84,10 @@ export default function HeroEditor({ heroData, onSave, onClose }: HeroEditorProp
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
         {/* Admin Controls */}
         <div className="p-4 bg-gray-50 border-b border-gray-200">
-          <div className="flex justify-between items-center">
-            {/* Admin Mode Toggle */}
-            <button
-              onClick={toggleAdminMode}
-              className={`px-4 py-2 rounded-lg shadow-lg transition-all duration-200 text-sm font-medium flex items-center gap-2 ${
-                isAdminMode
-                  ? 'bg-green-600 hover:bg-green-700 text-white'
-                  : 'bg-gray-600 hover:bg-gray-700 text-white'
-              }`}
-              title={isAdminMode ? 'מצב עריכה פעיל / Edit Mode Active' : 'מצב צפייה / View Mode'}
-            >
-              <i className={`fas ${isAdminMode ? 'fa-edit' : 'fa-eye'}`} />
-              {isAdminMode ? 'מצב עריכה / Edit Mode' : 'מצב צפייה / View Mode'}
-            </button>
-
+          <div className="flex justify-end">
             {/* User Info & Sign Out */}
             <div className="bg-white rounded-lg shadow-lg p-3 text-sm">
               <div className="flex items-center gap-2 mb-2">
@@ -157,7 +143,7 @@ export default function HeroEditor({ heroData, onSave, onClose }: HeroEditorProp
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
+        <div className="p-6 overflow-y-auto flex-1">
           {/* Content Tab */}
           {activeTab === 'content' && (
             <div className="space-y-6">

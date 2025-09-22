@@ -75,6 +75,17 @@ export class CMSHelpers {
     return heroes.length > 0 ? heroes[0] as HeroSection : null;
   }
 
+  static async saveHero(heroData: HeroSection): Promise<void> {
+    const heroService = FirebaseCMSServiceFactory.getHeroService();
+    if (heroData.id === 'default-hero') {
+      // Create new hero
+      await heroService.create(heroData);
+    } else {
+      // Update existing hero
+      await heroService.update(heroData.id, heroData);
+    }
+  }
+
   static async getMainNavigation(): Promise<NavigationItem[]> {
     const navService = FirebaseCMSServiceFactory.getNavigationService();
     return await navService.getVisible() as NavigationItem[];

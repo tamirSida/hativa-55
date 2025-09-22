@@ -219,13 +219,13 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
 
   const handleSaveHero = async (updatedHero: HeroSection) => {
     try {
-      // Update in Firebase
-      const heroService = CMSHelpers.getActiveHero;
-      // For now, just update local state
+      // Save to Firebase
+      await CMSHelpers.saveHero(updatedHero);
+      
+      // Update local state
       setHeroData(updatedHero);
       
-      // TODO: Implement actual save to Firebase
-      console.log('Saving hero data:', updatedHero);
+      console.log('Hero data saved successfully');
     } catch (error) {
       console.error('Error saving hero data:', error);
       throw error;

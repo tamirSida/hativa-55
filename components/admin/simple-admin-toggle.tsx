@@ -4,45 +4,31 @@ import React from 'react';
 import { useAdmin } from '@/lib/cms/admin-context';
 
 export default function SimpleAdminToggle() {
-  const { user, isAdminMode, toggleAdminMode, signOut } = useAdmin();
+  const { user, isAdminMode, toggleAdminMode } = useAdmin();
 
   // Only show if user is authenticated
   if (!user) {
     return null;
   }
 
+  const handleToggle = () => {
+    toggleAdminMode();
+  };
+
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
-      {/* Admin Mode Toggle */}
+    <div className="fixed bottom-4 right-4 z-40">
       <button
-        onClick={toggleAdminMode}
-        className={`px-4 py-2 rounded-lg shadow-lg transition-all duration-200 text-sm font-medium flex items-center gap-2 ${
+        onClick={handleToggle}
+        className={`px-4 py-2 rounded-lg shadow-lg transition-all duration-200 text-sm font-medium flex items-center gap-2 transform hover:scale-105 ${
           isAdminMode
-            ? 'bg-green-600 hover:bg-green-700 text-white'
-            : 'bg-gray-600 hover:bg-gray-700 text-white'
+            ? 'bg-green-600 hover:bg-green-700 text-white ring-2 ring-green-300'
+            : 'bg-gray-600 hover:bg-gray-700 text-white hover:ring-2 hover:ring-gray-300'
         }`}
-        title={isAdminMode ? 'מצב עריכה פעיל / Edit Mode Active' : 'מצב צפייה / View Mode'}
+        title={isAdminMode ? 'לחץ לכיבוי מצב עריכה / Click to disable edit mode' : 'לחץ להפעלת מצב עריכה / Click to enable edit mode'}
       >
         <i className={`fas ${isAdminMode ? 'fa-edit' : 'fa-eye'}`} />
         {isAdminMode ? 'מצב עריכה / Edit Mode' : 'מצב צפייה / View Mode'}
       </button>
-
-      {/* User Info & Sign Out */}
-      <div className="bg-white rounded-lg shadow-lg p-3 text-sm">
-        <div className="flex items-center gap-2 mb-2">
-          <i className="fas fa-user text-gray-500" />
-          <span className="text-gray-700 font-medium">
-            {user?.displayName || user?.email}
-          </span>
-        </div>
-        <button
-          onClick={signOut}
-          className="text-red-600 hover:text-red-700 text-xs flex items-center gap-1"
-        >
-          <i className="fas fa-sign-out-alt" />
-          יציאה / Sign Out
-        </button>
-      </div>
     </div>
   );
 }

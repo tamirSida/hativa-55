@@ -28,7 +28,7 @@ export default function EditableSection({
   editLabel = 'Edit',
   className = '',
 }: EditableSectionProps) {
-  const { isAdminMode } = useAdmin();
+  const { isAdminMode, user } = useAdmin();
   const [isHovered, setIsHovered] = useState(false);
 
   if (!isAdminMode) {
@@ -44,11 +44,6 @@ export default function EditableSection({
       {/* Content with admin visual indicators */}
       <div className="relative border-2 border-dashed border-transparent group-hover:border-red-300 transition-all duration-200 rounded-lg">
         {children}
-        
-        {/* Admin overlay */}
-        {isHovered && (
-          <div className="absolute inset-0 bg-red-500 bg-opacity-5 rounded-lg pointer-events-none" />
-        )}
       </div>
 
       {/* Edit controls */}
