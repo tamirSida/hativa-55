@@ -54,7 +54,7 @@ export interface CTAButton {
   textHe: string;
   textEn: string;
   href: string;
-  variant: 'primary' | 'secondary' | 'outline';
+  variant: 'primary' | 'secondary' | 'outline' | 'accent';
   icon?: string; // FAS icon class
   isExternal?: boolean;
   order: number;

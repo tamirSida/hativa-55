@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { NavigationItem } from '@/lib/types/cms';
-import { CMSServiceFactory } from '@/lib/cms/content-services';
 
 interface HeaderProps {
   language?: 'he' | 'en';
@@ -20,17 +19,25 @@ export default function Header({ language = 'he' }: HeaderProps) {
   }, []);
 
   const loadNavigationItems = async () => {
-    try {
-      const navigationService = CMSServiceFactory.getNavigationService();
-      const items = await navigationService.getMainNavigation();
-      setNavigationItems(items);
-    } catch (error) {
-      console.error('Failed to load navigation items:', error);
-      // Fallback navigation items
-      setNavigationItems(getDefaultNavigationItems());
-    } finally {
-      setIsLoading(false);
-    }
+    // For now, use default items since CMS backend isn't implemented yet
+    setNavigationItems(getDefaultNavigationItems());
+    setIsLoading(false);
+    
+    // TODO: Uncomment when CMS backend is ready
+    // try {
+    //   const navigationService = CMSServiceFactory.getNavigationService();
+    //   const items = await navigationService.getMainNavigation();
+    //   if (items.length === 0) {
+    //     setNavigationItems(getDefaultNavigationItems());
+    //   } else {
+    //     setNavigationItems(items);
+    //   }
+    // } catch (error) {
+    //   console.error('Failed to load navigation items:', error);
+    //   setNavigationItems(getDefaultNavigationItems());
+    // } finally {
+    //   setIsLoading(false);
+    // }
   };
 
   const getDefaultNavigationItems = (): NavigationItem[] => [

@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { HeroSection, CTAButton, HeroSlideImage } from '@/lib/types/cms';
-import { CMSServiceFactory } from '@/lib/cms/content-services';
+import Image from 'next/image';
+import { HeroSection, CTAButton } from '@/lib/types/cms';
 
 interface HeroSectionProps {
   language?: 'he' | 'en';
@@ -32,22 +32,25 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
   }, [heroData]);
 
   const loadHeroData = async () => {
-    try {
-      const heroService = CMSServiceFactory.getHeroService();
-      const data = await heroService.getActiveHero();
-      
-      if (data) {
-        setHeroData(data);
-      } else {
-        // Fallback hero data
-        setHeroData(getDefaultHeroData());
-      }
-    } catch (error) {
-      console.error('Failed to load hero data:', error);
-      setHeroData(getDefaultHeroData());
-    } finally {
-      setIsLoading(false);
-    }
+    // For now, use default hero data since CMS backend isn't implemented yet
+    setHeroData(getDefaultHeroData());
+    setIsLoading(false);
+    
+    // TODO: Uncomment when CMS backend is ready
+    // try {
+    //   const heroService = CMSServiceFactory.getHeroService();
+    //   const data = await heroService.getActiveHero();
+    //   if (data) {
+    //     setHeroData(data);
+    //   } else {
+    //     setHeroData(getDefaultHeroData());
+    //   }
+    // } catch (error) {
+    //   console.error('Failed to load hero data:', error);
+    //   setHeroData(getDefaultHeroData());
+    // } finally {
+    //   setIsLoading(false);
+    // }
   };
 
   const getDefaultHeroData = (): HeroSection => ({
@@ -314,25 +317,37 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
         <div className="max-w-4xl mx-auto">
+          {/* Logo */}
+          <div className="flex justify-center mb-8 fade-in">
+            <Image
+              src="/logo.svg"
+              alt={getText(heroData.titleHe, heroData.titleEn)}
+              width={120}
+              height={120}
+              className="h-28 w-auto"
+              priority
+            />
+          </div>
+
           {/* Main Title */}
-          <h1 className="text-hero text-white mb-6 fade-in">
+          <h1 className="text-hero text-white mb-6 fade-in" style={{ animationDelay: '0.2s' }}>
             {getText(heroData.titleHe, heroData.titleEn)}
           </h1>
           
           {/* Subtitle */}
-          <h2 className="text-subtitle text-gray-100 mb-8 fade-in" style={{ animationDelay: '0.2s' }}>
+          <h2 className="text-subtitle text-gray-100 mb-8 fade-in" style={{ animationDelay: '0.4s' }}>
             {getText(heroData.subtitleHe, heroData.subtitleEn)}
           </h2>
           
           {/* Description */}
           {heroData.descriptionHe && (
-            <p className="text-body text-gray-200 mb-12 max-w-3xl mx-auto fade-in" style={{ animationDelay: '0.4s' }}>
+            <p className="text-body text-gray-200 mb-12 max-w-3xl mx-auto fade-in" style={{ animationDelay: '0.6s' }}>
               {getText(heroData.descriptionHe, heroData.descriptionEn!)}
             </p>
           )}
           
           {/* CTA Buttons */}
-          <div className="flex flex-wrap justify-center gap-4 fade-in" style={{ animationDelay: '0.6s' }}>
+          <div className="flex flex-wrap justify-center gap-4 md:gap-6 fade-in" style={{ animationDelay: '0.8s' }}>
             {heroData.ctaButtons
               .sort((a, b) => a.order - b.order)
               .map(renderCTAButton)
@@ -340,10 +355,6 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
           </div>
         </div>
 
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white animate-bounce">
-          <i className="fas fa-chevron-down text-2xl" />
-        </div>
       </div>
 
       {/* Decorative Elements */}

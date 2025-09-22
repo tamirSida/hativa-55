@@ -202,7 +202,7 @@ export abstract class BaseCMSService<T extends CMSContentBase> {
  * Service factory for dependency injection
  */
 export class CMSServiceRegistry {
-  private static services: Map<string, BaseCMSService<any>> = new Map();
+  private static services: Map<string, BaseCMSService<CMSContentBase>> = new Map();
 
   static register<T extends CMSContentBase>(
     name: string,
@@ -212,10 +212,10 @@ export class CMSServiceRegistry {
   }
 
   static get<T extends CMSContentBase>(name: string): BaseCMSService<T> | null {
-    return this.services.get(name) || null;
+    return this.services.get(name) as BaseCMSService<T> || null;
   }
 
-  static getAll(): Map<string, BaseCMSService<any>> {
+  static getAll(): Map<string, BaseCMSService<CMSContentBase>> {
     return new Map(this.services);
   }
 
