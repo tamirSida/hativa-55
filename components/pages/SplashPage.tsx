@@ -28,11 +28,7 @@ export default function SplashPage({
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
-          if (onEnter) {
-            onEnter();
-          } else {
-            window.location.href = redirectUrl;
-          }
+          clearInterval(timer);
           return 0;
         }
         return prev - 1;
@@ -40,7 +36,21 @@ export default function SplashPage({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [autoRedirect, redirectUrl, onEnter]);
+  }, [autoRedirect]);
+
+  useEffect(() => {
+    if (autoRedirect && timeLeft === 0) {
+      const timeout = setTimeout(() => {
+        if (onEnter) {
+          onEnter();
+        } else {
+          window.location.href = redirectUrl;
+        }
+      }, 100);
+
+      return () => clearTimeout(timeout);
+    }
+  }, [timeLeft, autoRedirect, onEnter, redirectUrl]);
 
   const handleEnter = () => {
     setIsVisible(false);

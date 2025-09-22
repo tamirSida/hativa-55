@@ -14,6 +14,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="he" dir="rtl">
+      <head>
+        <link rel="preload" as="image" href="/images/hero.jpg" />
+        <link rel="preload" as="image" href="/logo.svg" />
+      </head>
       <body>
         <Header language="he" />
         {children}

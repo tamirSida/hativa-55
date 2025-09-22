@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { HeroSection, CTAButton, HeroSlideImage } from '@/lib/types/cms';
 import { CMSServiceFactory } from '@/lib/cms/content-services';
 
@@ -14,6 +13,8 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
   const [heroData, setHeroData] = useState<HeroSection | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     loadHeroData();
@@ -197,29 +198,72 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
     setCurrentSlide(index);
   };
 
+  const handleImageLoad = () => {
+    setImageLoaded(true);
+    setImageError(false);
+  };
+
+  const handleImageError = () => {
+    setImageError(true);
+    setImageLoaded(false);
+  };
+
   return (
     <section className="relative min-h-screen flex items-center">
-      {/* Background Slideshow */}
+      {/* Background Image */}
       {heroData.backgroundImages.length > 0 && (
         <div className="absolute inset-0 z-0">
+          {/* Loading placeholder */}
+          {!imageLoaded && !imageError && (
+            <div className="absolute inset-0 bg-gradient-to-br from-red-600 to-black flex items-center justify-center">
+              <div className="text-white text-center">
+                <i className="fas fa-spinner fa-spin text-4xl mb-4" />
+                <p className="text-xl">
+                  {language === 'he' ? 'טוען תמונה...' : 'Loading image...'}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Error fallback */}
+          {imageError && (
+            <div className="absolute inset-0 bg-gradient-to-br from-red-600 to-black flex items-center justify-center">
+              <div className="text-white text-center">
+                <i className="fas fa-shield-alt text-6xl mb-4 opacity-50" />
+                <h2 className="text-2xl font-bold mb-2">
+                  {language === 'he' ? 'חטיבה 55' : 'Battalion 55'}
+                </h2>
+                <p className="text-lg opacity-75">
+                  {language === 'he' 
+                    ? 'בזכות היסטוריה מפוארת, למען עתיד מבטיח' 
+                    : 'Thanks to a glorious history, for a promising future'
+                  }
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Main image */}
           {heroData.backgroundImages.map((image, index) => (
             <div
               key={image.id}
               className={`absolute inset-0 transition-opacity duration-1000 ${
-                index === currentSlide ? 'opacity-100' : 'opacity-0'
+                index === currentSlide && imageLoaded ? 'opacity-100' : 'opacity-0'
               }`}
             >
-              <Image
+              <img
                 src={image.url}
                 alt={image.alt}
-                fill
-                style={{ objectFit: 'cover' }}
-                quality={90}
-                priority={index === 0}
+                onLoad={handleImageLoad}
+                onError={handleImageError}
+                className="w-full h-full object-cover"
+                loading="eager"
               />
             </div>
           ))}
-          <div className="absolute inset-0 hero-gradient opacity-75" />
+          
+          {/* Overlay - reduced opacity */}
+          <div className="absolute inset-0 hero-gradient opacity-40" />
         </div>
       )}
 

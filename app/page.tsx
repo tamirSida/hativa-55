@@ -1,11 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import SplashPage from '@/components/pages/SplashPage';
 import HeroSection from '@/components/sections/HeroSection';
 
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
+
+  const handleEnterSite = useCallback(() => {
+    setShowSplash(false);
+  }, []);
 
   if (showSplash) {
     return (
@@ -13,7 +17,7 @@ export default function Home() {
         language="he"
         autoRedirect={true}
         redirectDelay={5}
-        onEnter={() => setShowSplash(false)}
+        onEnter={handleEnterSite}
       />
     );
   }
