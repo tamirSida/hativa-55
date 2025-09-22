@@ -3,8 +3,10 @@ import "./globals.css";
 import Header from "@/components/navigation/Header";
 import FirebaseProvider from "@/components/cms/FirebaseProvider";
 import { AdminProvider } from "@/lib/cms/admin-context";
-import AdminToggle from "@/components/admin/admin-toggle";
 import DiscreteAdminAccess from "@/components/admin/discrete-admin-access";
+import SimpleAdminToggle from "@/components/admin/simple-admin-toggle";
+import { AccessibilityProvider } from "@/lib/accessibility/accessibility-context";
+import AccessibilityMenu from "@/components/accessibility/accessibility-menu";
 
 export const metadata: Metadata = {
   title: "חטיבה 55 | Battalion 55",
@@ -25,10 +27,13 @@ export default function RootLayout({
       <body>
         <FirebaseProvider>
           <AdminProvider>
-            <Header language="he" />
-            {children}
-            <AdminToggle />
-            <DiscreteAdminAccess />
+            <AccessibilityProvider>
+              <Header language="he" />
+              {children}
+              <DiscreteAdminAccess />
+              <SimpleAdminToggle />
+              <AccessibilityMenu />
+            </AccessibilityProvider>
           </AdminProvider>
         </FirebaseProvider>
       </body>

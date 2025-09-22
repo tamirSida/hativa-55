@@ -360,3 +360,134 @@ body {
     display: none !important;
   }
 }
+
+/* Accessibility Styles */
+:root {
+  --base-font-size: 16px;
+  --line-height: 1.6;
+  --letter-spacing: 0;
+  --font-weight: 400;
+  --animation-duration: 0.3s;
+  --transition-duration: 0.2s;
+}
+
+/* Apply base accessibility settings */
+html {
+  font-size: var(--base-font-size);
+}
+
+body {
+  line-height: var(--line-height);
+  letter-spacing: var(--letter-spacing);
+  font-weight: var(--font-weight);
+}
+
+/* Animations respect reduced motion preference */
+* {
+  animation-duration: var(--animation-duration) !important;
+  transition-duration: var(--transition-duration) !important;
+}
+
+/* High contrast mode */
+.high-contrast {
+  --color-primary: #000000;
+  --color-secondary: #ffffff;
+  --color-accent: #000000;
+  --color-text: #000000;
+  --color-background: #ffffff;
+  --color-border: #000000;
+}
+
+.high-contrast .bg-red-600,
+.high-contrast .bg-red-700 {
+  background-color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+.high-contrast .text-red-600,
+.high-contrast .text-red-700 {
+  color: #000000 !important;
+}
+
+/* Inverted contrast mode */
+.inverted-contrast {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.inverted-contrast img,
+.inverted-contrast video {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Color blind friendly schemes */
+.deuteranopia {
+  --color-primary: #1f5f99;
+  --color-primary-dark: #1a4f7a;
+  --color-primary-light: #2e75cc;
+}
+
+.protanopia {
+  --color-primary: #8b6914;
+  --color-primary-dark: #6b4f0a;
+  --color-primary-light: #b5861b;
+}
+
+.tritanopia {
+  --color-primary: #c1272d;
+  --color-primary-dark: #9c1f24;
+  --color-primary-light: #e63946;
+}
+
+.monochrome {
+  filter: grayscale(100%);
+}
+
+/* Enhanced focus indicators */
+.enhanced-focus *:focus {
+  outline: 3px solid #ffd700 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px rgba(255, 215, 0, 0.3) !important;
+}
+
+/* Underlined links */
+.underline-links a {
+  text-decoration: underline !important;
+}
+
+.underline-links .nav-link {
+  text-decoration: underline !important;
+}
+
+.underline-links .btn-primary,
+.underline-links .btn-secondary,
+.underline-links .btn-accent,
+.underline-links .btn-outline {
+  text-decoration: none !important;
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High contrast media query support */
+@media (prefers-contrast: high) {
+  :root {
+    --color-border: #000000;
+    --color-text: #000000;
+  }
+  
+  .btn-primary,
+  .btn-secondary,
+  .btn-accent,
+  .btn-outline {
+    border-width: 2px !important;
+  }
+}

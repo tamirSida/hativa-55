@@ -8,7 +8,6 @@ interface AdminContextType {
   isAdminMode: boolean;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   toggleAdminMode: () => void;
   setAdminMode: (enabled: boolean) => void;
@@ -19,7 +18,16 @@ const AdminContext = createContext<AdminContextType | null>(null);
 export function useAdmin() {
   const context = useContext(AdminContext);
   if (!context) {
-    throw new Error('useAdmin must be used within AdminProvider');
+    // Return a default context instead of throwing error
+    return {
+      user: null,
+      isAdminMode: false,
+      isLoading: false,
+      signIn: async () => {},
+      signOut: async () => {},
+      toggleAdminMode: () => {},
+      setAdminMode: () => {},
+    };
   }
   return context;
 }
@@ -97,14 +105,6 @@ export function AdminProvider({ children }: AdminProviderProps) {
     }
   };
 
-  const signInWithGoogle = async () => {
-    try {
-      await authService.signInWithGoogle();
-    } catch (error) {
-      console.error('Google sign in error:', error);
-      throw error;
-    }
-  };
 
   const signOut = async () => {
     try {
@@ -129,7 +129,6 @@ export function AdminProvider({ children }: AdminProviderProps) {
     isAdminMode: isAdminMode && !!user, // Only enable admin mode if user is authenticated
     isLoading,
     signIn,
-    signInWithGoogle,
     signOut,
     toggleAdminMode,
     setAdminMode,

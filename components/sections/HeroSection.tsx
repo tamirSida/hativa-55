@@ -5,6 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { HeroSection, CTAButton } from '@/lib/types/cms';
 import EditableSection from '@/components/admin/editable-section';
+import HeroEditor from '@/components/cms/hero-editor';
+import { CMSHelpers } from '@/lib/cms/firebase-services';
 
 interface HeroSectionProps {
   language?: 'he' | 'en';
@@ -16,6 +18,7 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
   const [currentSlide, setCurrentSlide] = useState(0);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [showEditor, setShowEditor] = useState(false);
 
   useEffect(() => {
     loadHeroData();
@@ -211,11 +214,26 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
   };
 
   const handleEditHero = () => {
-    // TODO: Open hero editor modal
-    console.log('Edit hero section');
+    setShowEditor(true);
+  };
+
+  const handleSaveHero = async (updatedHero: HeroSection) => {
+    try {
+      // Update in Firebase
+      const heroService = CMSHelpers.getActiveHero;
+      // For now, just update local state
+      setHeroData(updatedHero);
+      
+      // TODO: Implement actual save to Firebase
+      console.log('Saving hero data:', updatedHero);
+    } catch (error) {
+      console.error('Error saving hero data:', error);
+      throw error;
+    }
   };
 
   return (
+    <>
     <EditableSection 
       onEdit={handleEditHero}
       editLabel="Edit Hero"
@@ -350,9 +368,9 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
           </h2>
           
           {/* Description with Text Shadow */}
-          {heroData.descriptionHe && (
+          {(heroData.descriptionHe || heroData.descriptionEn) && (
             <p className="text-body text-white mb-12 max-w-3xl mx-auto fade-in leading-relaxed drop-shadow-lg" style={{ animationDelay: '0.6s', textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}>
-              {getText(heroData.descriptionHe, heroData.descriptionEn!)}
+              {getText(heroData.descriptionHe || '', heroData.descriptionEn || '')}
             </p>
           )}
           
@@ -371,5 +389,15 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
       <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white to-transparent z-20" />
       </section>
     </EditableSection>
+    
+    {/* Hero Editor Modal */}
+    {showEditor && heroData && (
+      <HeroEditor
+        heroData={heroData}
+        onSave={handleSaveHero}
+        onClose={() => setShowEditor(false)}
+      />
+    )}
+  </>
   );
 }
