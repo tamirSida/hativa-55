@@ -176,19 +176,28 @@ export default function Header({ language = 'he' }: HeaderProps) {
             {/* Admin User Info */}
             {user && (
               <div className="bg-gray-50 rounded-lg p-2 text-sm border">
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-2">
                   <i className="fas fa-user text-gray-500" />
                   <span className="text-gray-700 font-medium text-xs">
                     {user?.displayName || user?.email}
                   </span>
                 </div>
-                <button
-                  onClick={signOut}
-                  className="text-red-600 hover:text-red-700 text-xs flex items-center gap-1"
-                >
-                  <i className="fas fa-sign-out-alt" />
-                  יציאה
-                </button>
+                <div className="flex flex-col gap-1">
+                  <Link
+                    href="/admin"
+                    className="text-blue-600 hover:text-blue-700 text-xs flex items-center gap-1"
+                  >
+                    <i className="fas fa-users-cog" />
+                    ניהול מנהלים
+                  </Link>
+                  <button
+                    onClick={signOut}
+                    className="text-red-600 hover:text-red-700 text-xs flex items-center gap-1"
+                  >
+                    <i className="fas fa-sign-out-alt" />
+                    יציאה
+                  </button>
+                </div>
               </div>
             )}
           </div>

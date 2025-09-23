@@ -48,13 +48,44 @@ export function AdminProvider({ children }: AdminProviderProps) {
         await authService.initialize();
         
         // Listen for auth state changes
-        const unsubscribe = authService.onAuthStateChanged((user) => {
+        const unsubscribe = authService.onAuthStateChanged(async (user) => {
           setUser(user);
           setIsLoading(false);
           
           // Reset admin mode when user signs out
           if (!user) {
             setIsAdminMode(false);
+          } else {
+            // Auto-create admin user record if it doesn't exist (like alpha-bet)
+            try {
+              const { db } = await import('@/lib/firebase/config');
+              const { doc, getDoc, setDoc, serverTimestamp } = await import('firebase/firestore');
+              
+              const adminUserRef = doc(db, 'adminUsers', user.uid);
+              const adminUserDoc = await getDoc(adminUserRef);
+              
+              if (!adminUserDoc.exists()) {
+                // Create admin user record for first-time login
+                await setDoc(adminUserRef, {
+                  uid: user.uid,
+                  email: user.email,
+                  displayName: user.displayName,
+                  createdAt: serverTimestamp(),
+                  isActive: true,
+                  role: 'admin',
+                  lastLogin: serverTimestamp()
+                });
+                console.log('Admin user record created for:', user.email);
+              } else {
+                // Update last login
+                const { updateDoc } = await import('firebase/firestore');
+                await updateDoc(adminUserRef, {
+                  lastLogin: serverTimestamp()
+                });
+              }
+            } catch (error) {
+              console.error('Error managing admin user record:', error);
+            }
           }
         });
 
