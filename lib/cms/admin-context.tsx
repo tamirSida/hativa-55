@@ -66,15 +66,21 @@ export function AdminProvider({ children }: AdminProviderProps) {
               
               if (!adminUserDoc.exists()) {
                 // Create admin user record for first-time login
-                await setDoc(adminUserRef, {
+                const adminUserData: Record<string, unknown> = {
                   uid: user.uid,
                   email: user.email,
-                  displayName: user.displayName,
                   createdAt: serverTimestamp(),
                   isActive: true,
                   role: 'admin',
                   lastLogin: serverTimestamp()
-                });
+                };
+
+                // Only add displayName if it has a value
+                if (user.displayName && user.displayName.trim()) {
+                  adminUserData.displayName = user.displayName.trim();
+                }
+
+                await setDoc(adminUserRef, adminUserData);
                 console.log('Admin user record created for:', user.email);
               } else {
                 // Update last login

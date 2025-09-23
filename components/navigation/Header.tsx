@@ -150,7 +150,8 @@ export default function Header({ language = 'he' }: HeaderProps) {
                 alt="חטיבה 55"
                 width={48}
                 height={48}
-                className="h-12 w-auto"
+                className="h-12"
+                style={{ width: 'auto' }}
                 priority
               />
             </div>

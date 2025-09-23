@@ -33,7 +33,7 @@ export default function AdminUserManager() {
         const users = data.users.map((user: Record<string, unknown>) => ({
           uid: user.uid as string,
           email: user.email as string,
-          displayName: user.displayName as string || undefined,
+          displayName: (user.displayName as string) || undefined,
           createdAt: new Date(user.createdAt as string),
           lastLogin: undefined // We can add this tracking later
         }));
@@ -91,15 +91,21 @@ export default function AdminUserManager() {
       const firebaseUser = userCredential.user;
 
       // Create admin user record in Firestore
-      await setDoc(doc(db, 'adminUsers', firebaseUser.uid), {
+      const adminUserData: Record<string, unknown> = {
         uid: firebaseUser.uid,
         email: firebaseUser.email,
-        displayName: newUserDisplayName || null,
         createdAt: serverTimestamp(),
         createdBy: user?.uid || 'system',
         isActive: true,
         role: 'admin'
-      });
+      };
+
+      // Only add displayName if it has a value
+      if (newUserDisplayName && newUserDisplayName.trim()) {
+        adminUserData.displayName = newUserDisplayName.trim();
+      }
+
+      await setDoc(doc(db, 'adminUsers', firebaseUser.uid), adminUserData);
 
       // Refresh the admin users list
       await loadAdminUsers();
