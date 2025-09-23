@@ -4,11 +4,28 @@ import { CMSContentBase, Language } from '@/lib/types/cms';
  * Abstract base class for all CMS services
  * Follows OOP principles with common functionality
  */
+/**
+ * Action types for undo/redo functionality
+ */
+export interface CMSAction<T> {
+  type: 'create' | 'update' | 'delete' | 'reorder' | 'toggle-visibility';
+  itemId: string;
+  previousState?: T;
+  newState?: T;
+  timestamp: number;
+  metadata?: Record<string, unknown>;
+}
+
 export abstract class BaseCMSService<T extends CMSContentBase> {
   protected collectionName: string;
   protected cache: Map<string, T> = new Map();
   protected cacheExpiry: number = 5 * 60 * 1000; // 5 minutes
   protected lastCacheUpdate: number = 0;
+  
+  // Undo/Redo stack functionality
+  protected undoStack: CMSAction<T>[] = [];
+  protected redoStack: CMSAction<T>[] = [];
+  protected maxStackSize: number = 50;
 
   constructor(collectionName: string) {
     this.collectionName = collectionName;
@@ -64,29 +81,84 @@ export abstract class BaseCMSService<T extends CMSContentBase> {
 
     const savedItem = await this.saveToDatabase(item);
     this.cache.set(savedItem.id, savedItem);
+    
+    // Record action for undo/redo
+    this.addToUndoStack({
+      type: 'create',
+      itemId: savedItem.id,
+      newState: savedItem,
+      timestamp: Date.now()
+    });
+    
     return savedItem;
   }
 
   async update(id: string, updates: Partial<T>): Promise<T> {
+    // Get previous state for undo
+    const previousState = await this.getById(id);
+    
     const updatedItem = await this.updateInDatabase(id, {
       ...updates,
       updatedAt: new Date(),
     });
     
     this.cache.set(id, updatedItem);
+    
+    // Record action for undo/redo
+    if (previousState) {
+      this.addToUndoStack({
+        type: 'update',
+        itemId: id,
+        previousState,
+        newState: updatedItem,
+        timestamp: Date.now()
+      });
+    }
+    
     return updatedItem;
   }
 
   async delete(id: string): Promise<void> {
+    // Get previous state for undo
+    const previousState = await this.getById(id);
+    
     await this.deleteFromDatabase(id);
     this.cache.delete(id);
+    
+    // Record action for undo/redo
+    if (previousState) {
+      this.addToUndoStack({
+        type: 'delete',
+        itemId: id,
+        previousState,
+        timestamp: Date.now()
+      });
+    }
   }
 
   async reorder(items: { id: string; order: number }[]): Promise<void> {
+    // Get current order for undo
+    const currentItems = await this.getAll();
+    const previousOrder = currentItems.map(item => ({ 
+      id: item.id, 
+      order: item.order 
+    }));
+    
     const updatePromises = items.map(({ id, order }) =>
       this.update(id, { order } as Partial<T>)
     );
     await Promise.all(updatePromises);
+    
+    // Record action for undo/redo
+    this.addToUndoStack({
+      type: 'reorder',
+      itemId: 'bulk-reorder',
+      timestamp: Date.now(),
+      metadata: {
+        previousOrder,
+        newOrder: items
+      }
+    });
   }
 
   async toggleVisibility(id: string): Promise<T> {
@@ -95,7 +167,19 @@ export abstract class BaseCMSService<T extends CMSContentBase> {
       throw new Error(`Item with id ${id} not found`);
     }
     
-    return this.update(id, { isVisible: !item.isVisible } as Partial<T>);
+    const previousState = { ...item };
+    const updatedItem = await this.update(id, { isVisible: !item.isVisible } as Partial<T>);
+    
+    // Record action for undo/redo
+    this.addToUndoStack({
+      type: 'toggle-visibility',
+      itemId: id,
+      previousState,
+      newState: updatedItem,
+      timestamp: Date.now()
+    });
+    
+    return updatedItem;
   }
 
   /**
@@ -164,6 +248,173 @@ export abstract class BaseCMSService<T extends CMSContentBase> {
   async bulkDelete(ids: string[]): Promise<void> {
     const deletePromises = ids.map(id => this.delete(id));
     await Promise.all(deletePromises);
+  }
+
+  /**
+   * Undo/Redo functionality
+   */
+  protected addToUndoStack(action: CMSAction<T>): void {
+    this.undoStack.push(action);
+    
+    // Clear redo stack when new action is performed
+    this.redoStack = [];
+    
+    // Limit stack size
+    if (this.undoStack.length > this.maxStackSize) {
+      this.undoStack.shift();
+    }
+  }
+
+  async undo(): Promise<T | null> {
+    const action = this.undoStack.pop();
+    if (!action) {
+      return null;
+    }
+
+    let result: T | null = null;
+
+    try {
+      switch (action.type) {
+        case 'create':
+          // Undo create by deleting the item
+          await this.deleteFromDatabase(action.itemId);
+          this.cache.delete(action.itemId);
+          break;
+
+        case 'update':
+          // Undo update by restoring previous state
+          if (action.previousState) {
+            result = await this.updateInDatabase(action.itemId, action.previousState);
+            this.cache.set(action.itemId, result);
+          }
+          break;
+
+        case 'delete':
+          // Undo delete by recreating the item
+          if (action.previousState) {
+            result = await this.saveToDatabase(action.previousState);
+            this.cache.set(action.itemId, result);
+          }
+          break;
+
+        case 'toggle-visibility':
+          // Undo visibility toggle
+          if (action.previousState) {
+            result = await this.update(action.itemId, { 
+              isVisible: action.previousState.isVisible 
+            } as Partial<T>);
+          }
+          break;
+
+        case 'reorder':
+          // Undo reorder by restoring previous order
+          if (action.metadata?.previousOrder && Array.isArray(action.metadata.previousOrder)) {
+            await this.reorder(action.metadata.previousOrder as { id: string; order: number }[]);
+          }
+          break;
+      }
+
+      // Add to redo stack
+      this.redoStack.push(action);
+      
+      // Limit redo stack size
+      if (this.redoStack.length > this.maxStackSize) {
+        this.redoStack.shift();
+      }
+
+      return result;
+    } catch (error) {
+      // If undo fails, restore action to undo stack
+      this.undoStack.push(action);
+      console.error('Undo operation failed:', error);
+      throw error;
+    }
+  }
+
+  async redo(): Promise<T | null> {
+    const action = this.redoStack.pop();
+    if (!action) {
+      return null;
+    }
+
+    let result: T | null = null;
+
+    try {
+      switch (action.type) {
+        case 'create':
+          // Redo create
+          if (action.newState) {
+            result = await this.saveToDatabase(action.newState);
+            this.cache.set(action.itemId, result);
+          }
+          break;
+
+        case 'update':
+          // Redo update
+          if (action.newState) {
+            result = await this.updateInDatabase(action.itemId, action.newState);
+            this.cache.set(action.itemId, result);
+          }
+          break;
+
+        case 'delete':
+          // Redo delete
+          await this.deleteFromDatabase(action.itemId);
+          this.cache.delete(action.itemId);
+          break;
+
+        case 'toggle-visibility':
+          // Redo visibility toggle
+          if (action.newState) {
+            result = await this.update(action.itemId, { 
+              isVisible: action.newState.isVisible 
+            } as Partial<T>);
+          }
+          break;
+
+        case 'reorder':
+          // Redo reorder
+          if (action.metadata?.newOrder && Array.isArray(action.metadata.newOrder)) {
+            await this.reorder(action.metadata.newOrder as { id: string; order: number }[]);
+          }
+          break;
+      }
+
+      // Add back to undo stack
+      this.undoStack.push(action);
+      
+      return result;
+    } catch (error) {
+      // If redo fails, restore action to redo stack
+      this.redoStack.push(action);
+      console.error('Redo operation failed:', error);
+      throw error;
+    }
+  }
+
+  canUndo(): boolean {
+    return this.undoStack.length > 0;
+  }
+
+  canRedo(): boolean {
+    return this.redoStack.length > 0;
+  }
+
+  getUndoStackSize(): number {
+    return this.undoStack.length;
+  }
+
+  getRedoStackSize(): number {
+    return this.redoStack.length;
+  }
+
+  clearUndoRedoHistory(): void {
+    this.undoStack = [];
+    this.redoStack = [];
+  }
+
+  getLastAction(): CMSAction<T> | null {
+    return this.undoStack.length > 0 ? this.undoStack[this.undoStack.length - 1] : null;
   }
 
   /**

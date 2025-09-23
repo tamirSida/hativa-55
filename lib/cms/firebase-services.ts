@@ -102,6 +102,39 @@ export class CMSHelpers {
     const settings = await configService.getVisible(1);
     return settings.length > 0 ? settings[0] as SiteSettings : null;
   }
+
+  /**
+   * Undo/Redo functionality for Hero section
+   */
+  static async undoHeroAction(): Promise<HeroSection | null> {
+    const heroService = FirebaseCMSServiceFactory.getHeroService();
+    return await heroService.undo() as HeroSection | null;
+  }
+
+  static async redoHeroAction(): Promise<HeroSection | null> {
+    const heroService = FirebaseCMSServiceFactory.getHeroService();
+    return await heroService.redo() as HeroSection | null;
+  }
+
+  static canUndoHero(): boolean {
+    const heroService = FirebaseCMSServiceFactory.getHeroService();
+    return heroService.canUndo();
+  }
+
+  static canRedoHero(): boolean {
+    const heroService = FirebaseCMSServiceFactory.getHeroService();
+    return heroService.canRedo();
+  }
+
+  static getHeroUndoStackSize(): number {
+    const heroService = FirebaseCMSServiceFactory.getHeroService();
+    return heroService.getUndoStackSize();
+  }
+
+  static getHeroRedoStackSize(): number {
+    const heroService = FirebaseCMSServiceFactory.getHeroService();
+    return heroService.getRedoStackSize();
+  }
 }
 
 // Export the Firebase factory as default

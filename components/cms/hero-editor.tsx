@@ -15,17 +15,54 @@ export default function HeroEditor({ heroData, onSave, onClose }: HeroEditorProp
   const [formData, setFormData] = useState<HeroSection>(heroData);
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<'content' | 'buttons' | 'image'>('content');
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
   const { user, isAdminMode, toggleAdminMode, signOut } = useAdmin();
+
+  // Check undo/redo state on component mount and after operations
+  useEffect(() => {
+    updateUndoRedoState();
+  }, []);
+
+  const updateUndoRedoState = () => {
+    setCanUndo(CMSHelpers.canUndoHero());
+    setCanRedo(CMSHelpers.canRedoHero());
+  };
 
   const handleSave = async () => {
     setIsSaving(true);
     try {
       await onSave(formData);
+      updateUndoRedoState();
       onClose();
     } catch (error) {
       console.error('Error saving hero data:', error);
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleUndo = async () => {
+    try {
+      const undoneState = await CMSHelpers.undoHeroAction();
+      if (undoneState) {
+        setFormData(undoneState);
+      }
+      updateUndoRedoState();
+    } catch (error) {
+      console.error('Undo failed:', error);
+    }
+  };
+
+  const handleRedo = async () => {
+    try {
+      const redoneState = await CMSHelpers.redoHeroAction();
+      if (redoneState) {
+        setFormData(redoneState);
+      }
+      updateUndoRedoState();
+    } catch (error) {
+      console.error('Redo failed:', error);
     }
   };
 
@@ -87,7 +124,29 @@ export default function HeroEditor({ heroData, onSave, onClose }: HeroEditorProp
       <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
         {/* Admin Controls */}
         <div className="p-4 bg-gray-50 border-b border-gray-200">
-          <div className="flex justify-end">
+          <div className="flex justify-between items-center">
+            {/* Undo/Redo Controls */}
+            <div className="flex gap-2">
+              <button
+                onClick={handleUndo}
+                disabled={!canUndo}
+                className="px-3 py-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded text-xs flex items-center gap-1 transition-colors duration-200"
+                title="ביטול פעולה אחרונה / Undo"
+              >
+                <i className="fas fa-undo" />
+                Undo
+              </button>
+              <button
+                onClick={handleRedo}
+                disabled={!canRedo}
+                className="px-3 py-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded text-xs flex items-center gap-1 transition-colors duration-200"
+                title="חזרה על פעולה / Redo"
+              >
+                <i className="fas fa-redo" />
+                Redo
+              </button>
+            </div>
+
             {/* User Info & Sign Out */}
             <div className="bg-white rounded-lg shadow-lg p-3 text-sm">
               <div className="flex items-center gap-2 mb-2">
