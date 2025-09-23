@@ -149,7 +149,7 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
           href={button.href}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${buttonClass} inline-flex items-center gap-2`}
+          className={`${buttonClass} inline-flex items-center justify-center gap-2 w-full sm:w-auto min-w-0 text-center`}
         >
           {button.icon && <i className={button.icon} />}
           <span>{text}</span>
@@ -375,7 +375,7 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
           )}
           
           {/* CTA Buttons */}
-          <div className="flex flex-wrap justify-center gap-4 md:gap-6 fade-in" style={{ animationDelay: '0.8s' }}>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3 sm:gap-4 md:gap-6 fade-in" style={{ animationDelay: '0.8s' }}>
             {heroData.ctaButtons
               .sort((a, b) => a.order - b.order)
               .map(renderCTAButton)

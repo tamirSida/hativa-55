@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useRef } from 'react';
 import { useAccessibility } from '@/lib/accessibility/accessibility-context';
 
 export default function AccessibilityMenu() {
@@ -13,12 +13,58 @@ export default function AccessibilityMenu() {
     presets,
   } = useAccessibility();
 
+  const [position, setPosition] = useState({ x: 16, y: 16 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('.accessibility-controls')) {
+      return; // Don't drag when clicking on controls
+    }
+    
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX - position.x,
+      y: e.clientY - position.y,
+    });
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!isDragging) return;
+    
+    const newX = Math.max(0, Math.min(e.clientX - dragStart.x, window.innerWidth - 320));
+    const newY = Math.max(0, Math.min(e.clientY - dragStart.y, window.innerHeight - 100));
+    
+    setPosition({ x: newX, y: newY });
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  React.useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, dragStart]);
+
   if (!isAccessibilityMenuOpen) {
     return (
       <button
         onClick={toggleAccessibilityMenu}
-        className="fixed top-4 left-4 z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-200"
-        title="פתח תפריט נגישות / Open Accessibility Menu"
+        onMouseDown={handleMouseDown}
+        style={{ left: position.x, top: position.y }}
+        className={`fixed z-50 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg transition-all duration-200 ${
+          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+        }`}
+        title="פתח תפריט נגישות / Open Accessibility Menu - ניתן לגרור / Draggable"
         aria-label="Accessibility Menu"
       >
         <i className="fas fa-universal-access text-lg" />
@@ -27,24 +73,32 @@ export default function AccessibilityMenu() {
   }
 
   return (
-    <div className="fixed top-4 left-4 z-50 bg-white rounded-lg shadow-xl border border-gray-200 w-80 max-h-[90vh] overflow-y-auto">
+    <div 
+      ref={menuRef}
+      onMouseDown={handleMouseDown}
+      style={{ left: position.x, top: position.y }}
+      className={`fixed z-50 bg-white rounded-lg shadow-xl border border-gray-200 w-80 max-h-[90vh] overflow-y-auto ${
+        isDragging ? 'cursor-grabbing' : 'cursor-grab'
+      }`}
+    >
       {/* Header */}
       <div className="p-4 border-b border-gray-200 bg-blue-50">
         <div className="flex justify-between items-center">
           <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
             <i className="fas fa-universal-access text-blue-600" />
             נגישות / Accessibility
+            <i className="fas fa-arrows-alt text-xs text-gray-400 ml-2" title="ניתן לגרור / Draggable" />
           </h2>
           <button
             onClick={toggleAccessibilityMenu}
-            className="text-gray-500 hover:text-gray-700 text-xl"
+            className="text-gray-500 hover:text-gray-700 text-xl accessibility-controls"
           >
             <i className="fas fa-times" />
           </button>
         </div>
       </div>
 
-      <div className="p-4 space-y-6">
+      <div className="p-4 space-y-6 accessibility-controls">
         {/* Quick Presets */}
         <div>
           <h3 className="text-md font-semibold text-gray-900 mb-3">הגדרות מהירות / Quick Presets</h3>
