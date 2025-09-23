@@ -245,17 +245,6 @@ export default function HeroEditor({ heroData, onSave, onClose }: HeroEditorProp
                       dir="rtl"
                     />
                   </div>
-
-                  <div>
-                    <label className="form-label">תיאור</label>
-                    <textarea
-                      value={formData.descriptionHe || ''}
-                      onChange={(e) => setFormData({ ...formData, descriptionHe: e.target.value })}
-                      className="form-input text-right h-32"
-                      placeholder="תיאור מפורט של החטיבה..."
-                      dir="rtl"
-                    />
-                  </div>
                 </div>
               </div>
             </div>

@@ -363,16 +363,9 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
           </h1>
           
           {/* Subtitle with Text Shadow */}
-          <h2 className="text-subtitle text-white mb-8 fade-in drop-shadow-xl" style={{ animationDelay: '0.4s', textShadow: '1px 1px 3px rgba(0,0,0,0.8)' }}>
+          <h2 className="text-subtitle text-white mb-12 fade-in drop-shadow-xl" style={{ animationDelay: '0.4s', textShadow: '1px 1px 3px rgba(0,0,0,0.8)' }}>
             {getText(heroData.subtitleHe, heroData.subtitleEn)}
           </h2>
-          
-          {/* Description with Text Shadow */}
-          {(heroData.descriptionHe || heroData.descriptionEn) && (
-            <p className="text-body text-white mb-12 max-w-3xl mx-auto fade-in leading-relaxed drop-shadow-lg" style={{ animationDelay: '0.6s', textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}>
-              {getText(heroData.descriptionHe || '', heroData.descriptionEn || '')}
-            </p>
-          )}
           
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3 sm:gap-4 md:gap-6 fade-in" style={{ animationDelay: '0.8s' }}>
