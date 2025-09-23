@@ -89,7 +89,7 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
         textHe: 'תרומה לעמותה',
         textEn: 'Donate to Association',
         href: 'https://www.jgive.com/new/he/ils/collect/donation-targets/70577/amount',
-        variant: 'secondary',
+        variant: 'primary',
         icon: 'fas fa-heart',
         isExternal: true,
         order: 2
@@ -99,7 +99,7 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
         textHe: 'צור קשר',
         textEn: 'Contact Us',
         href: '/contact',
-        variant: 'outline',
+        variant: 'primary',
         icon: 'fas fa-envelope',
         order: 3
       },
@@ -108,7 +108,7 @@ export default function HeroSectionComponent({ language = 'he' }: HeroSectionPro
         textHe: 'חרבות ברזל',
         textEn: 'Iron Swords',
         href: '/iron-swords',
-        variant: 'accent',
+        variant: 'primary',
         icon: 'fas fa-sword',
         order: 4
       }

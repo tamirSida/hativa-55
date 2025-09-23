@@ -32,7 +32,15 @@ export default function HeroEditor({ heroData, onSave, onClose }: HeroEditorProp
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await onSave(formData);
+      // Ensure all buttons use primary variant for unified design
+      const unifiedFormData = {
+        ...formData,
+        ctaButtons: formData.ctaButtons.map(button => ({
+          ...button,
+          variant: 'primary' as const
+        }))
+      };
+      await onSave(unifiedFormData);
       updateUndoRedoState();
       onClose();
     } catch (error) {
@@ -299,21 +307,7 @@ export default function HeroEditor({ heroData, onSave, onClose }: HeroEditorProp
                         />
                       </div>
 
-                      {/* Style & Icon */}
-                      <div>
-                        <label className="form-label">סגנון / Style</label>
-                        <select
-                          value={button.variant}
-                          onChange={(e) => updateButton(index, { variant: e.target.value as CTAButton['variant'] })}
-                          className="form-input"
-                        >
-                          <option value="primary">Primary (Red)</option>
-                          <option value="secondary">Secondary (White)</option>
-                          <option value="outline">Outline</option>
-                          <option value="accent">Accent (Black)</option>
-                        </select>
-                      </div>
-
+                      {/* Icon */}
                       <div>
                         <label className="form-label">אייקון / Icon</label>
                         <input
